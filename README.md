@@ -4,7 +4,7 @@
 
 **我的分工**　我独立设计并实现了界面管理、事件通信、日志与多语言等通用模块，主导法术构筑规则、工程分层和存档边界的设计，也主导了战斗卡顿的排查与改动。部分功能由编程 Agent 协作实现。协作者负责剧本与部分美术。
 
-[战斗卡顿排查](Docs/combat-save-performance.md) · [Vocalith 源码](Assets/Scripts/Vocalith) · [法术布局实验室](Tools/SpellGraphLayoutLab/README.md)
+[演示视频（1 分 34 秒）](https://github.com/DaliBerr/Lilith-Portfolio/releases/tag/demo-video) · [战斗卡顿排查](Docs/combat-save-performance.md) · [法术图校验](Assets/Scripts/SpellGraph) · [Vocalith 源码](Assets/Scripts/Vocalith) · [法术布局实验室](Tools/SpellGraphLayoutLab/README.md)
 
 ## 游戏架构与一次施法
 
@@ -16,10 +16,13 @@ Bootstrap 负责启动和场景交接，Kernel 管理法术、房间、奖励与
 
 ![一次普通施法，从背包编辑、候选图校验和编译，到战斗执行与派生预算](Docs/spell-pipeline.png)
 
+图中“候选图校验”和“派生预算”两段收录在 [SpellGraph](Assets/Scripts/SpellGraph)，是一个不引用 UnityEngine 的纯 C# 程序集。构筑是挂在法术书四个根槽上的词元森林：用入度计数保证每个词元只有一个父节点，用父子类型表约束多重施法、核心、行为、结果与触发器之间的连接，再用三色 DFS 区分“成环”和“只是没接上”。所有编辑先在副本上完成并整体校验，通过后才替换原图；读档数据走同一套校验。作品集版本从游戏的 Kernel 中抽出，去掉了词元资产、背包所有权和旧存档兼容；另外对根不可达的节点补做了一遍 DFS，使“把核心拖到自己子孙下面”报告为成环，而不只是不可达。
+
 ## 从哪里读起
 
 | 想了解的问题 | 案例与代码 |
 | --- | --- |
+| 玩家可以无限嵌套触发器，怎样保证构筑始终是一棵合法的树，施法时攻击数又不会指数增长？ | [图校验](Assets/Scripts/SpellGraph/SpellGraph.cs) · [副本编辑](Assets/Scripts/SpellGraph/SpellGraphEditor.cs) · [派生预算](Assets/Scripts/SpellGraph/SpellExecutionBudget.cs) · [16 个用例](Assets/Editor/Test/SpellGraph) |
 | 同一本法术书，怎样在拖入新词元前就为它留出位置？ | [布局算法](Tools/SpellGraphLayoutLab/spell_graph_layout.py) · [示例输入](Tools/SpellGraphLayoutLab/fixtures/single_root_core.json) |
 | 为什么击杀敌人会卡半秒？怎样从命中、掉落一路定位到同步保存？ | [性能排查案例与三组实测数据](Docs/combat-save-performance.md) |
 | 存档写到一半或主文件损坏时，怎样保住上一次进度？ | [JSON 文件存储](Assets/Scripts/Vocalith/Persistence/PersistentJsonFileStore.cs) · [五个恢复与写入用例](Assets/Editor/Test/PersistentJsonFileStoreTests.cs) |
@@ -44,12 +47,15 @@ py -3.14 -m venv .venv
 
 在 macOS 或 Linux 上，用 `python3.14 -m venv .venv` 创建环境，后续命令使用 `.venv/bin/python`。打开 `Temp/SpellGraphLayoutLab/single_root_core.png` 即可看到上图；同目录的 SVG 适合放大查看，布局 JSON 记录每个节点、走线和包围盒。24 项测试包括输入乱序后的布局一致性、256 个固定种子的随机图、64 词元边界和非法拓扑。[实验室说明](Tools/SpellGraphLayoutLab/README.md)
 
-## 在 Unity 中查看 Vocalith 和运行存档测试
+## 在 Unity 中查看源码和运行测试
 
 用 Unity Hub 将**仓库根目录**添加为项目，以 **Unity 6000.3.9f1** 打开。首次导入由 Package Manager 解析依赖，包括 Addressables、Input System、Localization、uGUI 和 Newtonsoft Json。[依赖清单](Packages/manifest.json)
 
 1. 打开 **Window → General → Test Runner**，选择 **EditMode**。
 2. 搜索并选中 `PersistentJsonFileStoreTests`，点击 **Run Selected**。五个用例分别验证首次写入、再次写入后保留旧版本、有备份时恢复损坏主文件、无备份时隔离损坏文件，以及删除主文件时保留诊断文件。
 3. 从“有备份时恢复”用例开始读：它先写入两个版本，主动损坏主文件，再检查读取值、隔离文件和修复后的主文件。每个用例使用临时缓存目录下独立创建的子目录，结束后清理。
+4. 再选中 `SpellGraphTests` 和 `SpellExecutionBudgetTests`。前者的 12 个用例覆盖合法嵌套构筑、拖到自己子孙下面被判为成环且原图不变、读档出现双父节点、离线环与孤立分支的区分、端口与容量限制、拖拽预览不提交，以及按槽位顺序取下整棵子树；后者的 4 个用例验证嵌套深度、执行次数、攻击实例上限和整批预检。推荐从 `MoveCoreUnderItsOwnDescendant_IsRejectedAsCycle_AndGraphIsUnchanged` 读起。
 
 Vocalith 的其余源码保留了游戏使用的目录与程序集边界。音频模块负责音源池和声音资源的加载与释放，UI 模块管理页面栈、弹窗和页面切换，事件、日志、本地化与确定性随机数为各模块提供公共服务。实际游戏页面、音频和翻译表由使用这些服务的项目提供。[完整源码](Assets/Scripts/Vocalith) · [程序集引用](Assets/Scripts/Vocalith/Lilith.Vocalith.asmdef)
+
+另一个作品：[Colo-3D 源码节选](https://github.com/DaliBerr/Colo-Portfolio)，Unity 3D 工厂建造原型中的存档框架、区块地形无缝法线和网格绘制。

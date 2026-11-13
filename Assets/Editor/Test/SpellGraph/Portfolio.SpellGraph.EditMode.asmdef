@@ -1,0 +1,12 @@
+{
+  "name": "Portfolio.SpellGraph.EditMode",
+  "references": [
+    "Lilith.SpellGraph"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
