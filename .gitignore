@@ -1,0 +1,28 @@
+# Unity 生成的本机目录
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/UserSettings/
+/MemoryCaptures/
+/Build/
+/Builds/
+/TestResults*.xml
+# 此示例依赖 Unity 的默认项目设置，保留用于选择编辑器的版本文件。
+/ProjectSettings/*
+!/ProjectSettings/ProjectVersion.txt
+*.csproj
+*.sln
+*.slnx
+*.csproj.user
+.vs/
+.idea/
+.vscode/
+
+# Python 环境与测试缓存
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db

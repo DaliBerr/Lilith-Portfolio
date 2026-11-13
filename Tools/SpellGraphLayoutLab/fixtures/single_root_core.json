@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "root_north",
+      "kind": "root",
+      "label": "North Root",
+      "capacity": 3
+    },
+    {
+      "id": "core_arrow",
+      "kind": "core",
+      "label": "Arrow Core"
+    }
+  ],
+  "edges": [
+    {
+      "parent": "book",
+      "child": "root_north",
+      "port": "book_root",
+      "slot": 0
+    },
+    {
+      "parent": "root_north",
+      "child": "core_arrow",
+      "port": "root_cores",
+      "slot": 0
+    }
+  ]
+}

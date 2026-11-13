@@ -1,0 +1,16 @@
+{
+  "name": "Portfolio.Persistence.EditMode",
+  "references": [
+    "Lilith.Vocalith"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
