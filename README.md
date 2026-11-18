@@ -1,8 +1,8 @@
 # 《苍灵志》（Code-Lilith）｜Unity 客户端技术作品集
 
-《苍灵志》是一款用 Unity 6 开发的 2D 肉鸽构筑游戏。项目资料中也使用《集字书》这个名称，工程名为 Lilith。玩家把词元接到法术书上，决定一次施法怎样触发、如何飞行，以及命中后发生什么。
+《苍灵志》是一款用 Unity 6 开发的 2D 肉鸽构筑游戏。项目资料中也使用《集字书》这个名称，工程名为 Lilith。玩家把词元接到法术书上，决定一次施法怎样触发、如何飞行，以及命中后发生什么。游戏包含两章流程、13 个战斗房（其中 3 场精英战）、2 个 Boss 和 46 种可获取的法术组件；游戏工程维护近 2,000 个 EditMode 测试和 78 项编辑器菜单工具，这个仓库收录其中可以单独阅读的部分。
 
-**我的分工**　我独立设计并实现了界面管理、事件通信、日志与多语言等通用模块，主导法术构筑规则、工程分层和存档边界的设计，也主导了战斗卡顿的排查与改动。部分功能由编程 Agent 协作实现。协作者负责剧本与部分美术。
+**我的分工**　我独立设计并实现了界面导航、事件通信、日志以及基于 Unity Localization 的多语言接入等通用模块，主导法术构筑规则、工程分层和存档边界的设计，也主导了战斗卡顿的排查与优化。协作者负责剧本与部分美术。
 
 [演示视频（1 分 34 秒）](https://github.com/DaliBerr/Lilith-Portfolio/releases/tag/demo-video) · [战斗卡顿排查](Docs/combat-save-performance.md) · [法术图校验](Assets/Scripts/SpellGraph) · [Vocalith 源码](Assets/Scripts/Vocalith) · [法术布局实验室](Tools/SpellGraphLayoutLab/README.md)
 
@@ -57,5 +57,7 @@ py -3.14 -m venv .venv
 4. 再选中 `SpellGraphTests` 和 `SpellExecutionBudgetTests`。前者的 12 个用例覆盖合法嵌套构筑、拖到自己子孙下面被判为成环且原图不变、读档出现双父节点、离线环与孤立分支的区分、端口与容量限制、拖拽预览不提交，以及按槽位顺序取下整棵子树；后者的 4 个用例验证嵌套深度、执行次数、攻击实例上限和整批预检。推荐从 `MoveCoreUnderItsOwnDescendant_IsRejectedAsCycle_AndGraphIsUnchanged` 读起。
 
 Vocalith 的其余源码保留了游戏使用的目录与程序集边界。音频模块负责音源池和声音资源的加载与释放，UI 模块管理页面栈、弹窗和页面切换，事件、日志、本地化与确定性随机数为各模块提供公共服务。实际游戏页面、音频和翻译表由使用这些服务的项目提供。[完整源码](Assets/Scripts/Vocalith) · [程序集引用](Assets/Scripts/Vocalith/Lilith.Vocalith.asmdef)
+
+**关于编程 Agent**　开发中使用 Claude Code、Codex 协作。架构设计、任务拆解、代码评审与验收由我负责，部分功能代码由 Agent 实现。
 
 另一个作品：[Colo-3D 源码节选](https://github.com/DaliBerr/Colo-Portfolio)，Unity 3D 工厂建造原型中的存档框架、区块地形无缝法线和网格绘制。
