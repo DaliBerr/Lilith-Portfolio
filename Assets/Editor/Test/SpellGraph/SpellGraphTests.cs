@@ -107,6 +107,63 @@ public sealed class SpellGraphTests
         Assert.That(graph.Nodes.Count, Is.EqualTo(1));
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void NegativeSlot_RejectsPreviewAndConnectWithoutChangingGraph(bool bookSlot)
+    {
+        var graph = SpellGraph.Create("root", rootCapacity: 1);
+        string parent = bookSlot ? Book : "root";
+        var child = Node("new", bookSlot ? SpellTokenKind.Multicast : SpellTokenKind.Core, 1);
+        var originalEdges = new List<SpellGraphEdge>(graph.Edges);
+
+        var preview = SpellGraphEditor.CanConnect(graph, parent, child, -1);
+        var edit = SpellGraphEditor.TryConnect(graph, parent, child, -1);
+
+        Assert.That(preview.Error, Is.EqualTo(SpellGraphError.CapacityExceeded));
+        Assert.That(edit.Error, Is.EqualTo(SpellGraphError.CapacityExceeded));
+        Assert.That(graph.FindNode("new"), Is.Null);
+        Assert.That(graph.Edges, Is.EqualTo(originalEdges));
+        Assert.That(graph.Revision, Is.Zero);
+    }
+
+    [Test]
+    public void MoveToNegativeSlot_KeepsTheOriginalEdgeAndRevision()
+    {
+        var graph = SpellGraph.Create("root", rootCapacity: 2);
+        Connect(graph, "root", Node("fire", SpellTokenKind.Core, 1), 1);
+        var original = graph.FindIncomingEdge("fire");
+        int revision = graph.Revision;
+
+        var move = SpellGraphEditor.TryMoveSubtree(graph, "fire", "root", -1);
+
+        Assert.That(move.Error, Is.EqualTo(SpellGraphError.CapacityExceeded));
+        Assert.That(graph.FindIncomingEdge("fire"), Is.SameAs(original));
+        Assert.That(graph.Revision, Is.EqualTo(revision));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void LoadedNegativeSlot_IsReportedInsteadOfBecomingSlotZero(bool bookSlot)
+    {
+        var graph = SpellGraph.FromParts(
+            new[] { Node("root", SpellTokenKind.Multicast, 1), Node("fire", SpellTokenKind.Core, 1) },
+            new[] { new SpellGraphEdge(Book, "root", bookSlot ? -1 : 0),
+                    new SpellGraphEdge("root", "fire", bookSlot ? 0 : -1) });
+
+        Assert.That(graph.Validate().Has(SpellGraphError.CapacityExceeded), Is.True);
+        string child = bookSlot ? "root" : "fire";
+        var edge = graph.FindIncomingEdge(child);
+        Assert.That(edge.SlotIndex, Is.EqualTo(-1));
+        Assert.That(SpellGraphEditor.TryMoveSubtree(graph, child, edge.ParentNodeId, -1).Success, Is.False);
+    }
+
+    [TestCase(-1)]
+    [TestCase(SpellGraphRules.RootSlotCount)]
+    public void CreateBook_RejectsSlotOutsideRootSlots(int rootSlot)
+    {
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => SpellGraph.Create("root", 1, rootSlot));
+    }
+
     [Test]
     public void ConnectPastNodeCapacity_IsRejected()
     {

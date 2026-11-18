@@ -73,7 +73,7 @@ namespace Lilith.Spells
             }
 
             if (string.Equals(incoming.ParentNodeId, targetParentNodeId, StringComparison.Ordinal) &&
-                incoming.SlotIndex == targetSlotIndex)
+                targetSlotIndex >= 0 && incoming.SlotIndex == targetSlotIndex)
             {
                 return SpellGraphEditResult.Succeeded();
             }

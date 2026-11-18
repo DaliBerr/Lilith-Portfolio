@@ -83,7 +83,7 @@ namespace Lilith.Spells
         {
             ParentNodeId = parentNodeId ?? string.Empty;
             ChildNodeId = childNodeId ?? string.Empty;
-            SlotIndex = Math.Max(0, slotIndex);
+            SlotIndex = slotIndex;
         }
 
         public string ParentNodeId { get; }
@@ -157,6 +157,9 @@ namespace Lilith.Spells
         /// <summary>新建一本只有一个根（多重施法）的法术书。</summary>
         public static SpellGraph Create(string rootNodeId, int rootCapacity, int rootSlot = SpellGraphRules.DefaultRootSlot)
         {
+            if (rootSlot < 0 || rootSlot >= SpellGraphRules.RootSlotCount)
+                throw new ArgumentOutOfRangeException(nameof(rootSlot), rootSlot, "Root slot is outside the book.");
+
             SpellGraph graph = new();
             graph.nodes.Add(new SpellGraphNode(rootNodeId, SpellTokenKind.Multicast, rootCapacity));
             graph.edges.Add(new SpellGraphEdge(SpellGraphRules.BookNodeId, rootNodeId, rootSlot));
@@ -308,7 +311,7 @@ namespace Lilith.Spells
 
                 if (edge.IsBookRoot)
                 {
-                    if (edge.SlotIndex >= SpellGraphRules.RootSlotCount)
+                    if (edge.SlotIndex < 0 || edge.SlotIndex >= SpellGraphRules.RootSlotCount)
                     {
                         result.Add(SpellGraphError.CapacityExceeded, $"The book has {SpellGraphRules.RootSlotCount} root slots; slot {edge.SlotIndex} does not exist.");
                     }
@@ -330,7 +333,7 @@ namespace Lilith.Spells
                 {
                     result.Add(SpellGraphError.IllegalPort, $"{parent.Kind} cannot take a {child.Kind} child.");
                 }
-                else if (edge.SlotIndex >= parent.Capacity)
+                else if (edge.SlotIndex < 0 || edge.SlotIndex >= parent.Capacity)
                 {
                     result.Add(SpellGraphError.CapacityExceeded, $"'{parent.NodeId}' has {parent.Capacity} slots; slot {edge.SlotIndex} does not exist.");
                 }

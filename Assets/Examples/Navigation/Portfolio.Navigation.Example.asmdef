@@ -1,0 +1,6 @@
+{
+  "name": "Portfolio.Navigation.Example",
+  "references": [
+    "Lilith.Vocalith"
+  ]
+}

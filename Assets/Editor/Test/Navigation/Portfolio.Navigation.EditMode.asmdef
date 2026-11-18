@@ -1,0 +1,13 @@
+{
+  "name": "Portfolio.Navigation.EditMode",
+  "references": [
+    "Lilith.Vocalith",
+    "Portfolio.Navigation.Example"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

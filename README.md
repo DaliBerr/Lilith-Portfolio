@@ -4,7 +4,7 @@
 
 **我的分工**　我独立设计并实现了界面导航、事件通信、日志以及基于 Unity Localization 的多语言接入等通用模块，主导法术构筑规则、工程分层和存档边界的设计，也主导了战斗卡顿的排查与优化。协作者负责剧本与部分美术。
 
-[演示视频（1 分 34 秒）](https://github.com/DaliBerr/Lilith-Portfolio/releases/tag/demo-video) · [战斗卡顿排查](Docs/combat-save-performance.md) · [法术图校验](Assets/Scripts/SpellGraph) · [Vocalith 源码](Assets/Scripts/Vocalith) · [法术布局实验室](Tools/SpellGraphLayoutLab/README.md)
+[演示视频（1 分 34 秒）](https://github.com/DaliBerr/Lilith-Portfolio/releases/tag/demo-video) · [UI 导航示例](#ui-导航示例) · [战斗卡顿排查](Docs/combat-save-performance.md) · [法术图校验](Assets/Scripts/SpellGraph) · [Vocalith 源码](Assets/Scripts/Vocalith) · [法术布局实验室](Tools/SpellGraphLayoutLab/README.md)
 
 ## 游戏架构与一次施法
 
@@ -22,11 +22,28 @@ Bootstrap 负责启动和场景交接，Kernel 管理法术、房间、奖励与
 
 | 想了解的问题 | 案例与代码 |
 | --- | --- |
-| 玩家可以无限嵌套触发器，怎样保证构筑始终是一棵合法的树，施法时攻击数又不会指数增长？ | [图校验](Assets/Scripts/SpellGraph/SpellGraph.cs) · [副本编辑](Assets/Scripts/SpellGraph/SpellGraphEditor.cs) · [派生预算](Assets/Scripts/SpellGraph/SpellExecutionBudget.cs) · [16 个用例](Assets/Editor/Test/SpellGraph) |
+| 玩家怎样把火球接成「命中后放出追踪冰弹」？编辑时如何拒绝非法连接，施法时如何限制连续触发？ | [图校验](Assets/Scripts/SpellGraph/SpellGraph.cs) · [副本编辑](Assets/Scripts/SpellGraph/SpellGraphEditor.cs) · [派生预算](Assets/Scripts/SpellGraph/SpellExecutionBudget.cs) · [图编辑与派生预算测试](Assets/Editor/Test/SpellGraph) |
 | 同一本法术书，怎样在拖入新词元前就为它留出位置？ | [布局算法](Tools/SpellGraphLayoutLab/spell_graph_layout.py) · [示例输入](Tools/SpellGraphLayoutLab/fixtures/single_root_core.json) |
 | 为什么击杀敌人会卡半秒？怎样从命中、掉落一路定位到同步保存？ | [性能排查案例与三组实测数据](Docs/combat-save-performance.md) |
 | 存档写到一半或主文件损坏时，怎样保住上一次进度？ | [JSON 文件存储](Assets/Scripts/Vocalith/Persistence/PersistentJsonFileStore.cs) · [五个恢复与写入用例](Assets/Editor/Test/PersistentJsonFileStoreTests.cs) |
-| 两个界面同时请求打开同一页面时，谁决定复用、排队或拒绝？ | [导航状态与结果](Assets/Scripts/Vocalith/UI/UINavigationContracts.cs) · [UIManager](Assets/Scripts/Vocalith/UI/UIManager.cs) |
+| 两个界面同时请求打开同一页面时，谁决定复用、排队或拒绝？ | [背包与道具详情示例](#ui-导航示例) · [导航状态与结果](Assets/Scripts/Vocalith/UI/UINavigationContracts.cs) |
+
+## UI 导航示例
+
+玩家在背包里双击同一道具，应当只看到一个详情弹窗。关闭详情后回到原背包。如果详情缺少数据，玩家仍能操作背包并重新选择道具。
+
+[背包与详情的两个路由](Assets/Examples/Navigation/InventoryNavigationExample.cs) 都调用 `UIManager.Open`。背包使用 `PushScreen` 和 `ReuseExisting`，再次打开栈顶背包会取得同一实例。详情使用 `Modal` 和 `Reject`，同类型弹窗正在排队或已经打开时，重复请求会收到 `RejectedDuplicate`。
+
+```csharp
+var inventory = InventoryNavigationExample.OpenInventory(ui);
+yield return inventory;
+var details = InventoryNavigationExample.OpenItemDetails(ui, "火球词元");
+yield return details;
+if (details.Succeeded)
+    yield return ui.Close(details.Screen);
+```
+
+[三个 EditMode 测试](Assets/Editor/Test/Navigation/InventoryNavigationTests.cs) 分别检查重复打开背包、双击并关闭详情、准备失败后重试。第三个测试先打开背包，再提交缺少道具名的详情请求。它检查返回值 `PrepareFailed`、导航栈版本、背包的可交互状态，以及临时详情页是否被释放，最后用有效数据重试。测试使用游戏的 [UIManager](Assets/Scripts/Vocalith/UI/UIManager.cs)，在内存里创建示例页面，不需要游戏场景或 Addressables 资源。可在 Test Runner 的 **EditMode** 中搜索 `InventoryNavigationTests` 运行。
 
 ## 运行法术书布局实验室
 
@@ -54,7 +71,7 @@ py -3.14 -m venv .venv
 1. 打开 **Window → General → Test Runner**，选择 **EditMode**。
 2. 搜索并选中 `PersistentJsonFileStoreTests`，点击 **Run Selected**。五个用例分别验证首次写入、再次写入后保留旧版本、有备份时恢复损坏主文件、无备份时隔离损坏文件，以及删除主文件时保留诊断文件。
 3. 从“有备份时恢复”用例开始读：它先写入两个版本，主动损坏主文件，再检查读取值、隔离文件和修复后的主文件。每个用例使用临时缓存目录下独立创建的子目录，结束后清理。
-4. 再选中 `SpellGraphTests` 和 `SpellExecutionBudgetTests`。前者的 12 个用例覆盖合法嵌套构筑、拖到自己子孙下面被判为成环且原图不变、读档出现双父节点、离线环与孤立分支的区分、端口与容量限制、拖拽预览不提交，以及按槽位顺序取下整棵子树；后者的 4 个用例验证嵌套深度、执行次数、攻击实例上限和整批预检。推荐从 `MoveCoreUnderItsOwnDescendant_IsRejectedAsCycle_AndGraphIsUnchanged` 读起。
+4. 再选中 `SpellGraphTests` 和 `SpellExecutionBudgetTests`。前者覆盖合法嵌套构筑、拖到自己子孙下面被判为成环且原图不变、读档出现双父节点、离线环与孤立分支的区分、端口与容量限制、拖拽预览不提交、负数槽位被拒绝后保留原图，以及按槽位顺序取下整棵子树；后者的 4 个用例验证嵌套深度、执行次数、攻击实例上限和整批预检。推荐从 `MoveCoreUnderItsOwnDescendant_IsRejectedAsCycle_AndGraphIsUnchanged` 读起。
 
 Vocalith 的其余源码保留了游戏使用的目录与程序集边界。音频模块负责音源池和声音资源的加载与释放，UI 模块管理页面栈、弹窗和页面切换，事件、日志、本地化与确定性随机数为各模块提供公共服务。实际游戏页面、音频和翻译表由使用这些服务的项目提供。[完整源码](Assets/Scripts/Vocalith) · [程序集引用](Assets/Scripts/Vocalith/Lilith.Vocalith.asmdef)
 
