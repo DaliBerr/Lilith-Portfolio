@@ -1,10 +1,22 @@
 # 《苍灵志》（Code-Lilith）｜Unity 客户端技术作品集
 
+**[下载 Windows 试玩版](https://github.com/DaliBerr/Lilith-Portfolio/releases/latest/download/Lilith-Windows.zip)　·　[实机短片 MP4](https://github.com/DaliBerr/Lilith-Portfolio/releases/latest/download/Lilith-Quick-Play.mp4)　·　[图文指南](Docs/QuickPlay/README.md)**
+
+把「追」装到「箭」上，原本直飞的箭就会拐弯追敌。再把「触」接到元素法术上，第一发命中时，下一发就会飞出去。
+
+[![苍灵志实机画面，三种元素从同一本法术书中释放](Docs/QuickPlay/preview.gif)](https://github.com/DaliBerr/Lilith-Portfolio/releases/latest)
+
+**第一次玩**　完整解压后运行 `Lilith.exe`，选择「快速体验」。用 WASD 移动，鼠标瞄准，按住左键施法。背包自动打开后，把「追」拖到「箭」旁的亮格。再试着瞄偏一点，观察弹道的变化。
+
+快速体验只在作品集版开放，不占用存档位。想从头体验故事，选择「新的开始」并开启引导。[版本说明](https://github.com/DaliBerr/Lilith-Portfolio/releases/latest) · [玩法与开发工具演示（1 分 34 秒）](https://github.com/DaliBerr/Lilith-Portfolio/releases/tag/demo-video)
+
+## 项目与个人分工
+
 《苍灵志》是一款用 Unity 6 开发的 2D 肉鸽构筑游戏。项目资料中也使用《集字书》这个名称，工程名为 Lilith。玩家把词元接到法术书上，决定一次施法怎样触发、如何飞行，以及命中后发生什么。游戏包含两章流程、13 个战斗房（其中 3 场精英战）、2 个 Boss 和 46 种可获取的法术组件；游戏工程维护近 2,000 个 EditMode 测试和 78 项编辑器菜单工具，这个仓库收录其中可以单独阅读的部分。
 
 **我的分工**　我独立设计并实现了界面导航、事件通信、日志以及基于 Unity Localization 的多语言接入等通用模块，主导法术构筑规则、工程分层和存档边界的设计，也主导了战斗卡顿的排查与优化。协作者负责剧本与部分美术。
 
-[演示视频（1 分 34 秒）](https://github.com/DaliBerr/Lilith-Portfolio/releases/tag/demo-video) · [UI 导航示例](#ui-导航示例) · [战斗卡顿排查](Docs/combat-save-performance.md) · [法术图校验](Assets/Scripts/SpellGraph) · [Vocalith 源码](Assets/Scripts/Vocalith) · [法术布局实验室](Tools/SpellGraphLayoutLab/README.md)
+[UI 导航示例](#ui-导航示例) · [战斗卡顿排查](Docs/combat-save-performance.md) · [法术图校验](Assets/Scripts/SpellGraph) · [Vocalith 源码](Assets/Scripts/Vocalith) · [法术布局实验室](Tools/SpellGraphLayoutLab/README.md)
 
 ## 游戏架构与一次施法
 
